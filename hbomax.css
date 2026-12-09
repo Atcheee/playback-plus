@@ -24,14 +24,6 @@
   cursor: pointer;
 }
 
-.youtube-hide-speed-panel[popover] {
-  inset: auto;
-  margin: 0;
-  border: 0;
-  padding: 0;
-  pointer-events: auto;
-}
-
 #playback-plus-hbo-speed.playback-plus-hbo-toolbar-speed {
   position: static;
   display: inline-grid;

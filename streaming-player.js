@@ -116,6 +116,7 @@
           roots.push(shadow);
           if (observedRoots.has(shadow)) continue;
           shadow.querySelector(`#${speedId}`)?.remove();
+          shadow.querySelector("#youtube-hide-crunchyroll-speed")?.remove();
           observer.observe(shadow, rootOptions);
           for (const event of ["loadedmetadata", "playing", "emptied"]) shadow.addEventListener(event, schedule, true);
           observedRoots.add(shadow);

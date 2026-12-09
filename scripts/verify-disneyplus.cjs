@@ -28,7 +28,7 @@ const assert = require("node:assert/strict");
         window.skips = 0;
         window.nativeJumps = 0;
         const shell = document.querySelector('disney-web-player').attachShadow({ mode: 'open' });
-        shell.innerHTML = '<video style="width:640px;height:360px"></video><div id="window-shade" style="position:absolute;inset:8px auto auto 8px;width:640px;height:360px;background:#0006;pointer-events:none"></div><disney-controls></disney-controls>';
+        shell.innerHTML = '<div id="watch-surface"><video style="width:640px;height:360px"></video><div id="window-shade" style="position:absolute;inset:8px auto auto 8px;width:640px;height:360px;background:#0006;pointer-events:none"></div><disney-controls></disney-controls></div>';
         const controls = shell.querySelector('disney-controls').attachShadow({ mode: 'closed' });
         controls.innerHTML = '<style>.controls__footer::before { content: ""; background-image: linear-gradient(black, transparent); }</style>' +
           '<div class="btm-media-overlays-container"><div><div class="windowed-Scrim" style="background:#0008"></div></div>' +
@@ -224,9 +224,35 @@ const assert = require("node:assert/strict");
     assert.equal(await media.evaluate(video => video.paused), true);
     await page.evaluate(() => {
       const modal = document.querySelector("#watch-dialog");
-      video.pause();
       modal.close();
       modal.before(document.querySelector("disney-web-player"));
+      modal.remove();
+      modal.replaceChildren(shell.querySelector("#watch-surface"));
+      shell.append(modal);
+      modal.showModal();
+    });
+
+    await page.bringToFront();
+    assert.ok(await page.evaluate(async () => {
+      await shell.querySelector("#watch-surface").requestFullscreen();
+      return shell.fullscreenElement?.id === "watch-surface";
+    }));
+    await clickControl("#playback-plus-disney-speed");
+    const fullscreenPicker = page.locator("#watch-surface").getByRole("dialog", { name: "Playback speed" });
+    await fullscreenPicker.getByRole("button", { name: "1.75 times normal speed" }).click({ timeout: 3000 });
+    assert.equal(await media.evaluate(video => video.playbackRate), 1.75);
+    await fullscreenPicker.getByRole("slider").press("ArrowRight");
+    assert.equal(await media.evaluate(video => video.playbackRate), 1.8);
+    await page.evaluate(() => document.exitFullscreen());
+    const windowedPicker = page.locator("#watch-dialog > #youtube-hide-crunchyroll-speed");
+    await windowedPicker.getByRole("button", { name: "1.5 times normal speed" }).click({ timeout: 3000 });
+    assert.equal(await media.evaluate(video => video.playbackRate), 1.5);
+    await windowedPicker.getByRole("button", { name: "Close playback speed" }).click();
+
+    await page.evaluate(() => {
+      const modal = shell.querySelector("#watch-dialog");
+      modal.close();
+      modal.before(shell.querySelector("#watch-surface"));
       modal.remove();
     });
 
@@ -257,7 +283,7 @@ const assert = require("node:assert/strict");
     await worker.evaluate(() => chrome.storage.sync.set({ disneyplusEnabled: false }));
     await page.waitForFunction(() => !controls.querySelector("#playback-plus-disney-speed"));
     assert.deepEqual(errors, []);
-    console.log("Disney+ fixture passed: toolbar and popup speed controls, shadow DOM fullscreen control, overlay toggle, seeking, keys, and one intro skip per title.");
+    console.log("Disney+ fixture passed: speed controls in windowed and fullscreen players, overlay toggle, seeking, keys, and one intro skip per title.");
   } finally {
     await context.close();
   }

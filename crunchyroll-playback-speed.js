@@ -196,11 +196,22 @@
     if (!activeButton.isConnected) { closePanel(); return; }
     let host = document.fullscreenElement || document.body;
     if (disney) {
-      // A popover outside Disney's modal player is inert even when it is open.
-      const modal = document.querySelector("dialog:modal");
-      host = modal || document.body;
+      host = document.body;
+      // The popover must belong to the same fullscreen or modal player as its button.
+      for (let ancestor = activeButton; ancestor;
+        ancestor = ancestor.assignedSlot || ancestor.parentElement || ancestor.getRootNode().host) {
+        if (ancestor.matches(":fullscreen, dialog:modal")) {
+          host = ancestor;
+          break;
+        }
+      }
     }
-    if (panel.parentElement !== host) host.appendChild(panel);
+    if (panel.parentElement !== host) {
+      const root = host.getRootNode();
+      const style = globalThis.PlaybackPlusSpeedPanelStyle;
+      if (style && !root.adoptedStyleSheets.includes(style)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, style];
+      host.appendChild(panel);
+    }
     if (streaming && panel.showPopover && !panel.matches(":popover-open")) panel.showPopover();
     const anchor = activeButton.getBoundingClientRect();
     const bounds = panel.getBoundingClientRect();
@@ -422,10 +433,12 @@
       if (!path.includes(panel) && !path.includes(activeButton)) closePanel();
     }, true);
     document.addEventListener("keydown", (event) => {
-      if (!panel || panel.hidden || !event.composedPath().includes(panel)) return;
+      if (!panel || panel.hidden) return;
+      const path = disney ? streaming.eventPath(event) : event.composedPath();
+      if (!path.includes(panel)) return;
       // Keep player shortcuts from seeking/pausing while the picker has focus.
       event.stopImmediatePropagation();
-      if (handlePanelKey(event.key, event.target)) event.preventDefault();
+      if (handlePanelKey(event.key, path[0])) event.preventDefault();
     }, true);
     document.addEventListener("playback-plus-keyboard-request-v4", request => {
       if (settingsContext.isActive?.() === false || !enabled || !panel || panel.hidden || !request.composedPath().includes(panel)) return;

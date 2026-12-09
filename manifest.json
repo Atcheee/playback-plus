@@ -36,7 +36,7 @@
   "content_scripts": [
     {
       "matches": ["*://hbomax.com/*", "*://*.hbomax.com/*"],
-      "js": ["settings.js", "streaming-player.js", "crunchyroll-playback-speed.js"],
+      "js": ["settings.js", "streaming-player.js", "speed-panel-styles.js", "crunchyroll-playback-speed.js"],
       "css": ["crunchyroll.css", "hbomax.css"],
       "run_at": "document_start"
     },
@@ -48,7 +48,7 @@
     },
     {
       "matches": ["*://disneyplus.com/*", "*://*.disneyplus.com/*"],
-      "js": ["settings.js", "disneyplus-styles.js", "streaming-player.js", "crunchyroll-playback-speed.js"],
+      "js": ["settings.js", "disneyplus-styles.js", "streaming-player.js", "speed-panel-styles.js", "crunchyroll-playback-speed.js"],
       "css": ["crunchyroll.css", "hbomax.css"],
       "run_at": "document_start"
     },
@@ -80,7 +80,7 @@
         "*://crunchyroll.com/*",
         "*://*.crunchyroll.com/*"
       ],
-      "js": ["settings.js", "crunchyroll-skip-intro.js", "crunchyroll-playback-speed.js", "crunchyroll-seek.js", "crunchyroll-fullscreen.js"],
+      "js": ["settings.js", "crunchyroll-skip-intro.js", "speed-panel-styles.js", "crunchyroll-playback-speed.js", "crunchyroll-seek.js", "crunchyroll-fullscreen.js"],
       "css": ["crunchyroll.css"],
       "all_frames": true,
       "run_at": "document_idle"
