@@ -55,7 +55,7 @@ async function sampleUnattendedFrames(page, simulateBlur = true) {
     "/usr/bin/chromium", "/usr/bin/google-chrome"].filter(Boolean).find(existsSync);
   if (!executablePath) throw new Error("Set YOUTUBE_TEST_BROWSER to a Chromium browser executable.");
   const extension = join(__dirname, "..");
-  const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "youtube-hide-hover-")), {
+  const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "playback-plus-hover-")), {
     executablePath, headless: true, viewport: { width: 1280, height: 800 },
     args: ["--autoplay-policy=no-user-gesture-required", `--disable-extensions-except=${extension}`, `--load-extension=${extension}`]
   });
@@ -90,7 +90,7 @@ async function sampleUnattendedFrames(page, simulateBlur = true) {
     assert.equal(await page.locator(".ytp-fullscreen-quick-actions").evaluate((row) => getComputedStyle(row).opacity), "1");
     // Leave the real pointer on the video. The idle timeout must hide it once,
     // and repeated automatic checks must not bring it back for a painted frame.
-    await page.waitForFunction(() => document.getElementById('movie_player').classList.contains('youtube-hide-auto-activity'));
+    await page.waitForFunction(() => document.getElementById('movie_player').classList.contains('playback-plus-auto-activity'));
     const parkedCursor = await sampleUnattendedFrames(page, false);
     assert.ok(parkedCursor.checks >= 2);
     assert.deepEqual(parkedCursor.cursors, ['none'], 'A parked cursor must stay hidden across automatic hover checks');
@@ -117,23 +117,23 @@ async function sampleUnattendedFrames(page, simulateBlur = true) {
       menu.style.cssText = 'position:absolute;right:10px;top:50px;width:180px;height:120px;background:#222';
       document.getElementById('movie_player').appendChild(menu);
     });
-    await page.waitForFunction(() => !document.getElementById('movie_player').classList.contains('youtube-hide-auto-activity'));
+    await page.waitForFunction(() => !document.getElementById('movie_player').classList.contains('playback-plus-auto-activity'));
     const menuChecks = await page.evaluate(() => hoverFixture.checks);
     await page.waitForTimeout(3400);
     assert.equal(await page.evaluate(() => hoverFixture.checks), menuChecks, 'Idle menus must not receive synthetic hover checks');
     await page.locator('#fixture-menu').evaluate(menu => menu.remove());
     await page.mouse.move(1150, 740);
-    await page.waitForFunction(() => document.getElementById('movie_player').classList.contains('youtube-hide-auto-activity'));
+    await page.waitForFunction(() => document.getElementById('movie_player').classList.contains('playback-plus-auto-activity'));
     // Theater-style resizes must cancel the old hover and recompute coordinates.
     await page.locator('#movie_player').evaluate(player => { player.style.width = '800px'; player.style.height = '450px'; });
     await page.waitForFunction(() => document.getElementById('movie_player').dataset.nativeHover === 'false');
-    await page.waitForFunction(() => document.getElementById('movie_player').classList.contains('youtube-hide-auto-activity'));
+    await page.waitForFunction(() => document.getElementById('movie_player').classList.contains('playback-plus-auto-activity'));
     assert.equal(await page.locator('#bottom-caption').evaluate(caption => getComputedStyle(caption).marginBottom), '0px');
     await page.locator('#movie_player').evaluate(player => {
       player.classList.add('ytp-player-minimized');
       player.style.width = '400px'; player.style.height = '225px';
     });
-    await page.waitForFunction(() => document.getElementById('movie_player').classList.contains('youtube-hide-auto-activity'));
+    await page.waitForFunction(() => document.getElementById('movie_player').classList.contains('playback-plus-auto-activity'));
     assert.ok(Math.abs(await page.locator('.iv-branding').evaluate(watermark =>
       document.getElementById('movie_player').getBoundingClientRect().bottom - watermark.getBoundingClientRect().bottom) - 36) < .2,
       'Mini-player checks must use the mini-player overlay offset');
@@ -145,7 +145,7 @@ async function sampleUnattendedFrames(page, simulateBlur = true) {
       window.dispatchEvent(new Event("blur"));
       window.dispatchEvent(new Event("focus"));
     });
-    await page.waitForFunction(() => document.querySelector("#movie_player").classList.contains("youtube-hide-auto-activity"));
+    await page.waitForFunction(() => document.querySelector("#movie_player").classList.contains("playback-plus-auto-activity"));
     await page.evaluate(() => {
       document.querySelector("#movie_player").dataset.nativeHover = "true";
     });
@@ -156,7 +156,7 @@ async function sampleUnattendedFrames(page, simulateBlur = true) {
     await page.mouse.move(500, 200);
     assert.equal(await page.evaluate(() => hoverFixture.seeks), 0);
     await page.mouse.move(1150, 740);
-    await page.waitForFunction(() => document.querySelector("#movie_player").classList.contains("youtube-hide-auto-activity") &&
+    await page.waitForFunction(() => document.querySelector("#movie_player").classList.contains("playback-plus-auto-activity") &&
       document.querySelector("#movie_player").dataset.nativeHover === "false");
     // Sample every painted frame over several unattended checks. Visibility-only
     // assertions miss the watermark being lifted by an invisible quick-action row.
@@ -180,7 +180,7 @@ async function sampleUnattendedFrames(page, simulateBlur = true) {
     const leavesBeforeLeaving = await page.evaluate(() => hoverFixture.playerLeaves);
     await page.mouse.move(1150, 740);
     await page.waitForFunction((previous) => hoverFixture.playerLeaves > previous &&
-      document.querySelector("#movie_player").classList.contains("youtube-hide-auto-activity"), leavesBeforeLeaving);
+      document.querySelector("#movie_player").classList.contains("playback-plus-auto-activity"), leavesBeforeLeaving);
     // A layout change can produce trusted over/enter events with no mouse movement.
     // Move a player descendant under the stationary pointer on the surrounding page.
     await page.evaluate(() => {
@@ -269,7 +269,7 @@ async function sampleUnattendedFrames(page, simulateBlur = true) {
       window.dispatchEvent(new Event('blur'));
     }, silentWave());
     await page.mouse.move(-50, -50);
-    await page.waitForFunction(() => document.getElementById('movie_player').classList.contains('youtube-hide-auto-activity'));
+    await page.waitForFunction(() => document.getElementById('movie_player').classList.contains('playback-plus-auto-activity'));
     const fullscreen = await sampleUnattendedFrames(page);
     assert.equal(fullscreen.fullscreenLayout, true);
     assert.equal(fullscreen.fillsViewport, true);

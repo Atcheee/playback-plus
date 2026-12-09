@@ -11,8 +11,10 @@
   const CHECK_INTERVAL_MS = 1000;
   const HOVER_CHECK_MS = 750;
   const USER_IDLE_MS = 3000;
-  const PROBE_CLASS = "youtube-hide-timeline-probe";
-  const QUIET_CLASS = "youtube-hide-auto-activity";
+  const PROBE_CLASS = "playback-plus-timeline-probe";
+  const QUIET_CLASS = "playback-plus-auto-activity";
+  const LEGACY_PROBE_CLASS = "youtube-hide-timeline-probe";
+  const LEGACY_QUIET_CLASS = "youtube-hide-auto-activity";
   const SEEK_CONFIRM_MS = 1500;
   const JUMP_MARGIN_SECONDS = 0.25;
   const protectedThrough = new Map();
@@ -37,6 +39,12 @@
   let showNotice = true;
   let observedPlayer = null;
   let observedSize = null;
+
+  // A pre-rename script left behind by an extension update can no longer clean up after itself.
+  for (const element of document.querySelectorAll(`.${LEGACY_PROBE_CLASS}, .${LEGACY_QUIET_CLASS}`)) {
+    element.classList.remove(LEGACY_PROBE_CLASS, LEGACY_QUIET_CLASS);
+  }
+  for (const notice of document.querySelectorAll(".youtube-hide-jump-notice")) notice.remove();
 
   function hasInteractiveUi(player) {
     const focused = document.activeElement;
@@ -186,7 +194,7 @@
     clearJumpNotice();
     if (!showNotice) return;
     jumpNotice = document.createElement("div");
-    jumpNotice.className = "youtube-hide-jump-notice";
+    jumpNotice.className = "playback-plus-jump-notice";
     jumpNotice.setAttribute("role", "status");
     jumpNotice.setAttribute("aria-live", "polite");
     jumpNotice.textContent = "Jumped ahead";

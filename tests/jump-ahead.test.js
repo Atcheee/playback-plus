@@ -204,7 +204,7 @@ test("a manual skip before the first scan prevents later automatic skips", async
   page.event("seeked");
   await page.flush();
   assert.equal(page.clicks, 1);
-  assert.equal(page.document.querySelector(".youtube-hide-jump-notice"), null);
+  assert.equal(page.document.querySelector(".playback-plus-jump-notice"), null);
 });
 
 test("automatic skip shows a player notice for two seconds without repeating on rewind", async (t) => {
@@ -216,29 +216,29 @@ test("automatic skip shows a player notice for two seconds without repeating on 
     return 1;
   });
   await page.flush();
-  const notice = page.player.querySelector(".youtube-hide-jump-notice");
+  const notice = page.player.querySelector(".playback-plus-jump-notice");
   assert.ok(notice);
   assert.equal(notice.textContent, "Jumped ahead");
   assert.equal(notice.getAttribute("role"), "status");
   assert.equal(notice.parentElement, page.player);
   dismiss();
-  assert.equal(page.player.querySelector(".youtube-hide-jump-notice"), null);
+  assert.equal(page.player.querySelector(".playback-plus-jump-notice"), null);
   page.event("seeked");
   await page.flush();
-  assert.equal(page.player.querySelector(".youtube-hide-jump-notice"), null);
+  assert.equal(page.player.querySelector(".playback-plus-jump-notice"), null);
   assert.equal(page.clicks, 1);
 });
 
 test("navigation clears the notice and the next video's skip shows one new notice", async (t) => {
   const page = setup(t);
   await page.flush();
-  assert.equal(page.player.querySelectorAll(".youtube-hide-jump-notice").length, 1);
+  assert.equal(page.player.querySelectorAll(".playback-plus-jump-notice").length, 1);
   page.event("yt-navigate-start");
-  assert.equal(page.player.querySelector(".youtube-hide-jump-notice"), null);
+  assert.equal(page.player.querySelector(".playback-plus-jump-notice"), null);
   page.window.history.pushState({}, "", "/watch?v=second");
   page.event("yt-navigate-finish");
   await page.flush();
-  assert.equal(page.player.querySelectorAll(".youtube-hide-jump-notice").length, 1);
+  assert.equal(page.player.querySelectorAll(".playback-plus-jump-notice").length, 1);
   assert.equal(page.clicks, 2);
 });
 
@@ -376,7 +376,7 @@ test("does not click hidden actions if YouTube ignores simulated movement", asyn
   page.poll();
   await page.flush();
   assert.equal(page.clicks, 0);
-  assert.equal(page.player.querySelector(".youtube-hide-jump-notice"), null);
+  assert.equal(page.player.querySelector(".playback-plus-jump-notice"), null);
 });
 
 test("paused video does not receive simulated movement", async (t) => {
@@ -461,10 +461,10 @@ test("an unsuccessful timeline check sends leave events and keeps delayed previe
   assert.equal(hovered, true);
   expireProbe();
   assert.equal(hovered, false);
-  assert.equal(page.player.classList.contains("youtube-hide-timeline-probe"), true);
+  assert.equal(page.player.classList.contains("playback-plus-timeline-probe"), true);
   assert.equal(page.clicks, 0);
   page.event("yt-navigate-start");
-  assert.equal(page.player.classList.contains("youtube-hide-timeline-probe"), false);
+  assert.equal(page.player.classList.contains("playback-plus-timeline-probe"), false);
 });
 
 test("a video-surface check stays active for a prompt offered on a later task", async (t) => {
@@ -485,7 +485,7 @@ test("a video-surface check stays active for a prompt offered on a later task", 
   await page.flush();
   assert.equal(page.clicks, 1);
   assert.equal(hovering, false);
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), true);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), true);
 });
 
 test("genuine user input restores normal previews and hands control back without a fake leave", async (t) => {
@@ -525,7 +525,7 @@ test("a real timeline hover is left alone by background polling", async (t) => {
   page.poll();
   await page.flush();
   assert.equal(fakeMoves, 0);
-  assert.equal(page.player.classList.contains("youtube-hide-timeline-probe"), false);
+  assert.equal(page.player.classList.contains("playback-plus-timeline-probe"), false);
   assert.ok(timeline.isConnected);
 });
 
@@ -536,11 +536,11 @@ test("returning from another monitor onto the video closes fake timeline hover b
   let leavePosition;
   timeline.addEventListener("mouseleave", (event) => { leavePosition = [event.clientX, event.clientY]; });
   await page.flush();
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), true);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), true);
   page.userPointerMove(video);
   assert.deepEqual(leavePosition, [410, 220]);
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), false);
-  assert.equal(page.player.classList.contains("youtube-hide-timeline-probe"), false);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), false);
+  assert.equal(page.player.classList.contains("playback-plus-timeline-probe"), false);
   const manualTooltip = page.document.createElement("div");
   manualTooltip.className = "ytp-tooltip";
   page.player.appendChild(manualTooltip);
@@ -562,8 +562,8 @@ test("visible-tab window blur ends fake hover and focus does not unmask delayed 
   page.event("focus", page.window);
   await page.flush();
   assert.equal(hovers, 1);
-  assert.equal(page.player.classList.contains("youtube-hide-timeline-probe"), true);
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), true);
+  assert.equal(page.player.classList.contains("playback-plus-timeline-probe"), true);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), true);
 });
 
 test("video-surface activity is visually suppressed before it wakes controls, even without a timeline", async (t) => {
@@ -571,12 +571,12 @@ test("video-surface activity is visually suppressed before it wakes controls, ev
   const video = setPlaying(page);
   let wasQuietBeforeActivity = false;
   page.player.addEventListener("mousemove", () => {
-    wasQuietBeforeActivity = page.player.classList.contains("youtube-hide-auto-activity");
+    wasQuietBeforeActivity = page.player.classList.contains("playback-plus-auto-activity");
   });
   await page.flush();
   assert.equal(wasQuietBeforeActivity, true);
   page.userPointerMove(video);
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), false);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), false);
 });
 
 test("polling leaves a real video-surface hover alone while still clicking ready skip prompts", async (t) => {
@@ -591,7 +591,7 @@ test("polling leaves a real video-surface hover alone while still clicking ready
   page.poll();
   await page.flush();
   assert.equal(movements, 0);
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), false);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), false);
   page.player.insertAdjacentHTML("beforeend", overlay);
   await page.flush();
   assert.equal(page.clicks, 1);
@@ -612,7 +612,7 @@ test("layout boundary events cannot unmask unattended title, controls, or fullsc
     assert.equal(page.window.getComputedStyle(page.player.querySelector(selector)).opacity, "0");
   }
   page.userPointerMove(timeline);
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), false);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), false);
 });
 
 test("stale CSS hover cannot block automatic checks or call native control APIs", async (t) => {
@@ -648,7 +648,7 @@ test("stationary mouse input expires without boundary events extending its activ
   page.poll();
   await page.flush();
   assert.equal(movements, 1);
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), true);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), true);
 });
 
 test("held mouse input prevents probes until release and idle", async (t) => {
@@ -681,10 +681,10 @@ test("pointer exit resumes automatic checks while Brave remains focused", async 
   now += 1000;
   page.poll();
   await page.flush();
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), false);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), false);
   page.userEvent("pointerout", page.player, { relatedTarget: null });
   await page.flush();
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), true);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), true);
 });
 
 test("pausing restores native controls and does not call native hideControls", async (t) => {
@@ -697,7 +697,7 @@ test("pausing restores native controls and does not call native hideControls", a
   Object.defineProperty(video, "paused", { configurable: true, value: true });
   page.event("pause", video);
   assert.equal(nativeHides, 0);
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), false);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), false);
 });
 
 for (const key of ["extensionEnabled", "youtubeEnabled", "youtubeAutoJumpEnabled"]) {
@@ -728,21 +728,21 @@ test("turning YouTube auto-skip off ends an active probe and restores native UI"
   await page.flush();
   page.changeSettings({ youtubeAutoJumpEnabled: false });
   assert.equal(leaves, 1);
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), false);
-  assert.equal(page.player.classList.contains("youtube-hide-timeline-probe"), false);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), false);
+  assert.equal(page.player.classList.contains("playback-plus-timeline-probe"), false);
 });
 
 test("skip notice can be hidden without disabling YouTube auto-skip", async (t) => {
   const page = setup(t, overlay, "https://www.youtube.com/watch?v=first", { showSkipNotice: false });
   await page.flush();
   assert.equal(page.clicks, 1);
-  assert.equal(page.player.querySelector(".youtube-hide-jump-notice"), null);
+  assert.equal(page.player.querySelector(".playback-plus-jump-notice"), null);
   page.changeSettings({ showSkipNotice: true });
   page.navigate("/watch?v=next");
   await page.flush();
-  assert.ok(page.player.querySelector(".youtube-hide-jump-notice"));
+  assert.ok(page.player.querySelector(".playback-plus-jump-notice"));
   page.changeSettings({ showSkipNotice: false });
-  assert.equal(page.player.querySelector(".youtube-hide-jump-notice"), null);
+  assert.equal(page.player.querySelector(".playback-plus-jump-notice"), null);
 });
 
 for (const type of ["pointermove", "pointerdown", "click", "wheel", "keydown"]) {
@@ -754,11 +754,11 @@ for (const type of ["pointermove", "pointerdown", "click", "wheel", "keydown"]) 
     page.player.hideControls = () => { hides += 1; };
     page.player.showControls = () => { shows += 1; };
     await page.flush();
-    assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), true);
+    assert.equal(page.player.classList.contains("playback-plus-auto-activity"), true);
     page.userEvent(type, video);
     assert.equal(hides, 0);
     assert.equal(shows, 0);
-    assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), false);
+    assert.equal(page.player.classList.contains("playback-plus-auto-activity"), false);
   });
 }
 
@@ -768,9 +768,9 @@ test("turning auto-skip off releases masks without changing native control state
   let nativeCalls = 0;
   page.player.hideControls = page.player.showControls = () => { nativeCalls += 1; };
   await page.flush();
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), true);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), true);
   page.changeSettings({ youtubeAutoJumpEnabled: false });
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), false);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), false);
   assert.equal(nativeCalls, 0);
 });
 
@@ -798,7 +798,7 @@ test("stationary manual control-bar hover is not interrupted after the video idl
   page.poll();
   await page.flush();
   assert.equal(movements, 0);
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), false);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), false);
 });
 
 test("manual input does not override native control state the extension did not hide", async (t) => {
@@ -826,8 +826,8 @@ test("open menus remain protected past idle and probes resume only after closing
   const before = movements;
   now += 10000; page.poll(); await page.flush();
   assert.equal(movements, before);
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), false);
-  assert.equal(page.player.classList.contains("youtube-hide-timeline-probe"), false);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), false);
+  assert.equal(page.player.classList.contains("playback-plus-timeline-probe"), false);
   menu.hidden = true;
   now += 1000; page.poll(); await page.flush();
   assert.ok(movements > before);
@@ -844,10 +844,10 @@ test("keyboard focus in native controls is not masked after the keyboard idle ti
   page.button.focus();
   await page.flush();
   now += 10000; page.poll(); await page.flush();
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), false);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), false);
   focused = false;
   now += 1000; page.poll(); await page.flush();
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), true);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), true);
 });
 
 test("resizing cancels stale coordinates while retaining idle masks against delayed native UI", async t => {
@@ -861,8 +861,8 @@ test("resizing cancels stale coordinates while retaining idle masks against dela
   assert.deepEqual(points[0], [260, 403]);
   timeline.getBoundingClientRect = () => ({ left: 50, top: 300, width: 400, height: 6 });
   page.event("resize", page.window);
-  assert.equal(page.player.classList.contains("youtube-hide-auto-activity"), true);
-  assert.equal(page.player.classList.contains("youtube-hide-timeline-probe"), true);
+  assert.equal(page.player.classList.contains("playback-plus-auto-activity"), true);
+  assert.equal(page.player.classList.contains("playback-plus-timeline-probe"), true);
   for (let i = 0; i < 2; i++) { now += 1001; page.poll(); await page.flush(); }
   assert.deepEqual(points.at(-1), [130, 303]);
 });
@@ -881,4 +881,20 @@ test("a check uses either timeline or video-surface movement, not both", async t
   assert.equal(timelines + surfaces, 2);
   assert.equal(timelines, 1);
   assert.equal(surfaces, 1);
+});
+
+test("clears player classes and notices left by a pre-rename version", (t) => {
+  const dom = new JSDOM(`<div id="movie_player" class="html5-video-player youtube-hide-auto-activity youtube-hide-timeline-probe">
+    <video></video><div class="youtube-hide-jump-notice">Jumped ahead</div></div>`, {
+    url: "https://www.youtube.com/watch?v=first",
+    runScripts: "outside-only"
+  });
+  t.after(() => dom.window.close());
+  dom.window.setInterval = () => 0;
+  installSettings(dom.window, {});
+  dom.window.eval(script);
+
+  const player = dom.window.document.getElementById("movie_player");
+  assert.equal(player.className, "html5-video-player");
+  assert.equal(player.querySelector(".youtube-hide-jump-notice"), null);
 });

@@ -148,7 +148,7 @@
         ? `Playing at 1x while buffering. Will resume at ${formatRate(rate)}.` : "Playback speed");
       setAttribute(button, "aria-haspopup", "dialog");
       setAttribute(button, "aria-expanded", String(activeButton === button && panel && !panel.hidden));
-      setAttribute(button, "aria-controls", "youtube-hide-crunchyroll-speed");
+      setAttribute(button, "aria-controls", "playback-plus-crunchyroll-speed");
     }
     if (!panel) return;
     slider.value = String(normalizeRate(rate));
@@ -236,38 +236,38 @@
 
   function buildPanel() {
     panel = document.createElement("div");
-    panel.id = "youtube-hide-crunchyroll-speed";
-    panel.className = "youtube-hide-speed-panel";
+    panel.id = "playback-plus-crunchyroll-speed";
+    panel.className = "playback-plus-speed-panel";
     panel.hidden = true;
     if (disney) panel.tabIndex = -1;
     if (streaming && panel.showPopover) panel.setAttribute("popover", "manual");
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "Playback speed");
     panel.innerHTML = `
-      <div class="youtube-hide-speed-header">
-        <button type="button" class="youtube-hide-speed-back" aria-label="Close playback speed">
+      <div class="playback-plus-speed-header">
+        <button type="button" class="playback-plus-speed-back" aria-label="Close playback speed">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
             <path d="m14.5 5.5-6.5 6.5 6.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
           </svg>
         </button>
-        <h2 class="youtube-hide-speed-title">Playback speed</h2>
+        <h2 class="playback-plus-speed-title">Playback speed</h2>
       </div>
-      <div class="youtube-hide-speed-body">
-        <output class="youtube-hide-speed-value" aria-live="polite">1x</output>
-        <div class="youtube-hide-speed-slider-row">
-          <button type="button" class="youtube-hide-speed-adjust" data-adjust="-1" aria-label="Decrease speed by 0.05">−</button>
+      <div class="playback-plus-speed-body">
+        <output class="playback-plus-speed-value" aria-live="polite">1x</output>
+        <div class="playback-plus-speed-slider-row">
+          <button type="button" class="playback-plus-speed-adjust" data-adjust="-1" aria-label="Decrease speed by 0.05">−</button>
           <input type="range" min="0.25" max="4" step="0.05" value="1" aria-label="Playback speed" />
-          <button type="button" class="youtube-hide-speed-adjust" data-adjust="1" aria-label="Increase speed by 0.05">+</button>
+          <button type="button" class="playback-plus-speed-adjust" data-adjust="1" aria-label="Increase speed by 0.05">+</button>
         </div>
-        <div class="youtube-hide-speed-presets"></div>
-        <p class="youtube-hide-speed-error" role="status" hidden></p>
+        <div class="playback-plus-speed-presets"></div>
+        <p class="playback-plus-speed-error" role="status" hidden></p>
       </div>`;
     slider = panel.querySelector("input");
     output = panel.querySelector("output");
     minus = panel.querySelector('[data-adjust="-1"]');
     plus = panel.querySelector('[data-adjust="1"]');
     error = panel.querySelector("[role=status]");
-    const presets = panel.querySelector(".youtube-hide-speed-presets");
+    const presets = panel.querySelector(".playback-plus-speed-presets");
     for (const rate of PRESETS) {
       const option = document.createElement("button");
       option.type = "button";
@@ -277,7 +277,7 @@
       option.addEventListener("click", () => chooseRate(rate));
       presets.appendChild(option);
     }
-    panel.querySelector(".youtube-hide-speed-back").addEventListener("click", () => closePanel(true));
+    panel.querySelector(".playback-plus-speed-back").addEventListener("click", () => closePanel(true));
     minus.addEventListener("click", () => chooseRate(displayedRate() - STEP));
     plus.addEventListener("click", () => chooseRate(displayedRate() + STEP));
     slider.addEventListener("input", () => chooseRate(slider.value, false));

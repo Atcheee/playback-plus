@@ -166,7 +166,7 @@
     if (!showSkipNotice) return;
     noticeVideo = video;
     notice = document.createElement("div");
-    notice.className = "youtube-hide-crunchyroll-notice";
+    notice.className = "playback-plus-crunchyroll-notice";
     notice.setAttribute("role", "status");
     notice.setAttribute("aria-live", "polite");
     notice.textContent = "Jumped ahead";
@@ -259,8 +259,6 @@
           }
         } else if (message?.type === "playback-plus-ping") {
           sendResponse({ ok: true, version: chrome.runtime.getManifest().version });
-        } else if (message?.type === "youtube-hide-ping") {
-          sendResponse({ ok: true, features: ["crunchyroll-intro"] });
         }
         return false;
       });

@@ -22,7 +22,7 @@ function silentWave(seconds) {
     "/usr/bin/chromium", "/usr/bin/google-chrome"].filter(Boolean).find(existsSync);
   if (!executablePath) throw new Error("Set CRUNCHYROLL_TEST_BROWSER to a Chromium browser executable.");
   const extensionPath = join(__dirname, "..");
-  const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "youtube-hide-browser-")), {
+  const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "playback-plus-browser-")), {
     executablePath, headless: true, viewport: { width: 1280, height: 800 },
     args: ["--autoplay-policy=no-user-gesture-required", `--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`]
   });
@@ -52,7 +52,7 @@ function silentWave(seconds) {
     await page.evaluate((source) => { document.querySelector("video").src = source; }, silentWave(12));
     await page.waitForFunction(() => document.querySelector("video").readyState >= 2);
     await page.getByTestId("playback-speed-button").click();
-    const header = await page.locator(".youtube-hide-speed-header").evaluate((element) => {
+    const header = await page.locator(".playback-plus-speed-header").evaluate((element) => {
       const button = element.querySelector("button").getBoundingClientRect();
       const title = element.querySelector("h2").getBoundingClientRect();
       return { height: element.getBoundingClientRect().height, buttonWidth: button.width,
@@ -78,7 +78,7 @@ function silentWave(seconds) {
     await page.getByRole("slider", { name: "Playback speed", exact: true }).press("Escape");
     await page.getByTestId("playback-speed-button").click();
     await page.getByRole("button", { name: "1.25 times normal speed", exact: true }).click();
-    const screenshot = join(mkdtempSync(join(tmpdir(), "youtube-hide-speed-")), "picker.png");
+    const screenshot = join(mkdtempSync(join(tmpdir(), "playback-plus-speed-")), "picker.png");
     await page.screenshot({ path: screenshot });
     await page.reload();
     await page.waitForFunction(() => document.querySelector("video").playbackRate === 1.25);
@@ -92,12 +92,12 @@ function silentWave(seconds) {
     });
     await page.getByTestId("playback-speed-button").click();
     await page.getByRole("button", { name: "2 times normal speed", exact: true }).click();
-    await page.waitForFunction(() => document.querySelector(".youtube-hide-speed-error").textContent.includes("Disable Crunchyroll Speeder"));
+    await page.waitForFunction(() => document.querySelector(".playback-plus-speed-error").textContent.includes("Disable Crunchyroll Speeder"));
     assert.equal(await page.locator("video").evaluate((video) => video.playbackRate), 1.3);
     await page.evaluate(() => { competingSpeeder.disconnect(); clearInterval(playerTicks); });
     await page.getByRole("button", { name: "1.75 times normal speed", exact: true }).click();
     assert.equal(await page.locator("video").evaluate((video) => video.playbackRate), 1.75);
-    assert.equal(await page.locator(".youtube-hide-speed-error").isVisible(), false);
+    assert.equal(await page.locator(".playback-plus-speed-error").isVisible(), false);
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ browser: executablePath, extensionLoaded: true,
       measuredPlayback: `${ratio.toFixed(2)}x`, restoredAfterReload: "1.25x",

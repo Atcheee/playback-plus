@@ -372,10 +372,6 @@
         sendResponse({ ok: true, version: chrome.runtime.getManifest().version });
         return false;
       }
-      if (message?.type === "youtube-hide-ping") {
-        sendResponse({ ok: true, features: ["streamed", "shorts", "mix", "music", "jump-ahead"] });
-        return true;
-      }
       return false;
     });
   }

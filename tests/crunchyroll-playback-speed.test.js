@@ -62,7 +62,7 @@ function setup(t, { saved = null, delayedStorage = false, settings = {}, earlyNa
     resizePlayer() { resizers.filter(resizer => resizer.targets.size).forEach(resizer => resizer.callback([])); },
     get video() { return document.querySelector("video"); },
     get button() { return document.querySelector('[data-testid="playback-speed-button"]'); },
-    get panel() { return document.getElementById("youtube-hide-crunchyroll-speed"); },
+    get panel() { return document.getElementById("playback-plus-crunchyroll-speed"); },
     get slider() { return this.panel.querySelector("input"); },
     get output() { return this.panel.querySelector("output").textContent; },
     flush: () => new Promise(setImmediate),

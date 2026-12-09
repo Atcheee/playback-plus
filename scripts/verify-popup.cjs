@@ -54,9 +54,9 @@ const assert = require("node:assert/strict");
     assert.equal(await page.evaluate(() => nativeClicks), 1);
     await toggle("crunchyrollSpeedEnabled");
     await page.getByTestId("playback-speed-button").click();
-    assert.equal(await page.locator("#youtube-hide-crunchyroll-speed").isVisible(), true);
+    assert.equal(await page.locator("#playback-plus-crunchyroll-speed").isVisible(), true);
     await toggle("extensionEnabled");
-    await page.waitForFunction(() => document.getElementById("youtube-hide-crunchyroll-speed").hidden);
+    await page.waitForFunction(() => document.getElementById("playback-plus-crunchyroll-speed").hidden);
     await page.evaluate(() => {
       const video = document.querySelector("video");
       video.playbackRate = 1.25;

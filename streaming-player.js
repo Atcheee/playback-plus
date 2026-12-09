@@ -10,8 +10,9 @@
     attributeFilter: ["aria-label", "aria-hidden", "hidden", "class", "style"] };
 
   // Reconnecting after an extension reload can leave controls from the old context in the page.
-  document.getElementById(speedId)?.remove();
-  document.getElementById("youtube-hide-crunchyroll-speed")?.remove();
+  // Versions before the rename used the "youtube-hide-" prefix.
+  const staleSpeedPanels = `#${speedId}, #playback-plus-crunchyroll-speed, #youtube-hide-crunchyroll-speed`;
+  for (const panel of document.querySelectorAll(staleSpeedPanels)) panel.remove();
 
   const buttons = 'button, [role="button"]';
   const inputControls = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], [role="menu"], [role="dialog"]';
@@ -115,8 +116,7 @@
           if (!shadow) continue;
           roots.push(shadow);
           if (observedRoots.has(shadow)) continue;
-          shadow.querySelector(`#${speedId}`)?.remove();
-          shadow.querySelector("#youtube-hide-crunchyroll-speed")?.remove();
+          for (const panel of shadow.querySelectorAll(staleSpeedPanels)) panel.remove();
           observer.observe(shadow, rootOptions);
           for (const event of ["loadedmetadata", "playing", "emptied"]) shadow.addEventListener(event, schedule, true);
           observedRoots.add(shadow);

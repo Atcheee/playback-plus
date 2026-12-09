@@ -91,10 +91,10 @@ const assert = require("node:assert/strict");
     for (const key of ['ArrowUp', 'ArrowDown', 'j', 'k', 'l']) await speed.press(key);
     assert.equal(await page.locator('video').evaluate(video => video.currentTime), 20);
     assert.equal(await page.evaluate(() => nativeArrows), 1, 'The speed picker must block earlier native shortcuts');
-    const panel = page.locator('#youtube-hide-crunchyroll-speed');
+    const panel = page.locator('#playback-plus-crunchyroll-speed');
     const left = await panel.evaluate(panel => panel.style.left);
     await page.locator('#player-container').evaluate(player => { player.style.width = '700px'; player.style.height = '400px'; });
-    await page.waitForFunction(previous => document.getElementById('youtube-hide-crunchyroll-speed').style.left !== previous, left);
+    await page.waitForFunction(previous => document.getElementById('playback-plus-crunchyroll-speed').style.left !== previous, left);
     const captionOffset = await page.locator('.native-captions').evaluate(caption =>
       document.getElementById('player-container').getBoundingClientRect().bottom - caption.getBoundingClientRect().bottom);
     assert.ok(Math.abs(captionOffset - 8) < .2, 'Player tools must not shift native captions');

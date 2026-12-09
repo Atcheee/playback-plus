@@ -66,7 +66,7 @@ function setup(t, { url = "https://www.crunchyroll.com/watch/EPISODE1/title", ma
     resizePlayer() { resizers.filter(resizer => resizer.targets.size).forEach(resizer => resizer.callback([])); },
     get button() { return document.querySelector("button"); },
     get player() { return document.getElementById("player"); },
-    get notice() { return document.querySelector(".youtube-hide-crunchyroll-notice"); },
+    get notice() { return document.querySelector(".playback-plus-crunchyroll-notice"); },
     get clicks() { return clicks; },
     flush: () => new Promise(setImmediate),
     poll() { now += 1001; pollers.forEach((callback) => callback()); },

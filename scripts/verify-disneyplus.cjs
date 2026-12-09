@@ -244,7 +244,7 @@ const assert = require("node:assert/strict");
     await fullscreenPicker.getByRole("slider").press("ArrowRight");
     assert.equal(await media.evaluate(video => video.playbackRate), 1.8);
     await page.evaluate(() => document.exitFullscreen());
-    const windowedPicker = page.locator("#watch-dialog > #youtube-hide-crunchyroll-speed");
+    const windowedPicker = page.locator("#watch-dialog > #playback-plus-crunchyroll-speed");
     await windowedPicker.getByRole("button", { name: "1.5 times normal speed" }).click({ timeout: 3000 });
     assert.equal(await media.evaluate(video => video.playbackRate), 1.5);
     await windowedPicker.getByRole("button", { name: "Close playback speed" }).click();

@@ -80,7 +80,7 @@ const assert = require("node:assert/strict");
     const frame = page.frames().find(frame => frame.url().includes("static.crunchyroll.com"));
     await frame.waitForFunction(() => document.querySelector("video").playbackRate === 1.75);
     await frame.getByTestId("playback-speed-button").click();
-    assert.equal(await frame.locator("#youtube-hide-crunchyroll-speed").isVisible(), true);
+    assert.equal(await frame.locator("#playback-plus-crunchyroll-speed").isVisible(), true);
     await frame.getByRole("slider", { name: "Playback speed", exact: true }).press("Escape");
     const wave = Buffer.alloc(44 + 16000 * 60 * 2);
     wave.write("RIFF", 0); wave.writeUInt32LE(wave.length - 8, 4); wave.write("WAVEfmt ", 8);

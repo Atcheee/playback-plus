@@ -3,7 +3,7 @@
 
   const style = new CSSStyleSheet();
   style.replaceSync(`
-    .youtube-hide-speed-panel {
+    .playback-plus-speed-panel {
       position: fixed;
       z-index: 2147483646;
       width: 390px;
@@ -22,14 +22,14 @@
       box-sizing: border-box;
     }
 
-    .youtube-hide-speed-panel[hidden],
-    .youtube-hide-speed-panel [hidden] {
+    .playback-plus-speed-panel[hidden],
+    .playback-plus-speed-panel [hidden] {
       display: none !important;
     }
 
-    .youtube-hide-speed-panel * { box-sizing: border-box; }
+    .playback-plus-speed-panel * { box-sizing: border-box; }
 
-    .youtube-hide-speed-panel button {
+    .playback-plus-speed-panel button {
       appearance: none;
       border: 0;
       padding: 0;
@@ -38,13 +38,13 @@
       cursor: pointer;
     }
 
-    .youtube-hide-speed-panel button:focus-visible,
-    .youtube-hide-speed-panel input:focus-visible {
+    .playback-plus-speed-panel button:focus-visible,
+    .playback-plus-speed-panel input:focus-visible {
       outline: 2px solid #fff;
       outline-offset: 3px;
     }
 
-    .youtube-hide-speed-header {
+    .playback-plus-speed-header {
       display: flex;
       align-items: center;
       gap: 12px;
@@ -53,7 +53,7 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.18);
     }
 
-    .youtube-hide-speed-panel .youtube-hide-speed-back {
+    .playback-plus-speed-panel .playback-plus-speed-back {
       display: grid;
       place-items: center;
       flex: 0 0 32px;
@@ -63,12 +63,12 @@
       border-radius: 50%;
     }
 
-    .youtube-hide-speed-back svg { display: block; pointer-events: none; }
-    .youtube-hide-speed-title { margin: 0; font: 600 14px/20px Roboto, Arial, sans-serif; }
+    .playback-plus-speed-back svg { display: block; pointer-events: none; }
+    .playback-plus-speed-title { margin: 0; font: 600 14px/20px Roboto, Arial, sans-serif; }
 
-    .youtube-hide-speed-body { padding: 18px 16px 22px; }
+    .playback-plus-speed-body { padding: 18px 16px 22px; }
 
-    .youtube-hide-speed-value {
+    .playback-plus-speed-value {
       display: block;
       margin: 2px 0 18px;
       text-align: center;
@@ -76,13 +76,13 @@
       font-weight: 600;
     }
 
-    .youtube-hide-speed-slider-row {
+    .playback-plus-speed-slider-row {
       display: flex;
       align-items: center;
       gap: 16px;
     }
 
-    .youtube-hide-speed-panel .youtube-hide-speed-adjust {
+    .playback-plus-speed-panel .playback-plus-speed-adjust {
       flex: 0 0 32px;
       height: 32px;
       border-radius: 50%;
@@ -91,7 +91,7 @@
       font-weight: 600;
     }
 
-    .youtube-hide-speed-panel input[type="range"] {
+    .playback-plus-speed-panel input[type="range"] {
       flex: 1;
       min-width: 0;
       height: 4px;
@@ -103,7 +103,7 @@
       cursor: pointer;
     }
 
-    .youtube-hide-speed-panel input[type="range"]::-webkit-slider-thumb {
+    .playback-plus-speed-panel input[type="range"]::-webkit-slider-thumb {
       appearance: none;
       width: 16px;
       height: 16px;
@@ -112,7 +112,7 @@
       background: #fff;
     }
 
-    .youtube-hide-speed-panel input[type="range"]::-moz-range-thumb {
+    .playback-plus-speed-panel input[type="range"]::-moz-range-thumb {
       width: 16px;
       height: 16px;
       border: none;
@@ -120,26 +120,26 @@
       background: #fff;
     }
 
-    .youtube-hide-speed-presets {
+    .playback-plus-speed-presets {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 8px;
       margin-top: 24px;
     }
 
-    .youtube-hide-speed-presets button {
+    .playback-plus-speed-presets button {
       height: 32px;
       border-radius: 18px;
       background: rgba(255, 255, 255, 0.1);
       font-weight: 600;
     }
 
-    .youtube-hide-speed-presets button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.28); }
-    .youtube-hide-speed-panel button:hover { background-color: rgba(255, 255, 255, 0.24); }
-    .youtube-hide-speed-panel button:disabled { opacity: 0.35; cursor: default; }
-    .youtube-hide-speed-error { margin: 14px 0 0; color: #ffc9b8; font-size: 12px; }
+    .playback-plus-speed-presets button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.28); }
+    .playback-plus-speed-panel button:hover { background-color: rgba(255, 255, 255, 0.24); }
+    .playback-plus-speed-panel button:disabled { opacity: 0.35; cursor: default; }
+    .playback-plus-speed-error { margin: 14px 0 0; color: #ffc9b8; font-size: 12px; }
 
-    .youtube-hide-speed-panel[popover] {
+    .playback-plus-speed-panel[popover] {
       inset: auto;
       margin: 0;
       border: 0;
