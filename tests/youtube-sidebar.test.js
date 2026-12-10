@@ -126,19 +126,43 @@ test("Watch later preference restores You menu independently of Shorts and survi
   assert.equal(document.querySelector("[data-shorts]").classList.contains(hidden), true);
 });
 
-test("expanded subscription heading gets a standalone Watch later row outside the channel section", async t => {
+test("expanded subscription heading puts Watch later at the end of the section above it", async t => {
   const html = `<ytd-guide-renderer><div id="sections">
     <ytd-guide-section-renderer><div id="items"><ytd-guide-entry-renderer><a href="/">Home</a></ytd-guide-entry-renderer></div></ytd-guide-section-renderer>
     <ytd-guide-section-renderer id="channels"><h3 id="guide-section-title"><ytd-guide-entry-renderer><a href="/feed/subscriptions">Subscriptions</a></ytd-guide-entry-renderer></h3><div id="items"><ytd-guide-entry-renderer><a href="/@channel">Channel</a></ytd-guide-entry-renderer></div></ytd-guide-section-renderer>
   </div></ytd-guide-renderer>`;
   const { document, change } = await setup(t, html);
   const link = document.querySelector(shortcut);
-  assert.equal(link.parentElement.id, "sections");
-  assert.equal(link.nextElementSibling.id, "channels");
+  assert.equal(link.parentElement.id, "items");
+  assert.equal(link.closest("ytd-guide-section-renderer").nextElementSibling.id, "channels");
+  assert.equal(link.previousElementSibling.textContent, "Home");
+  assert.equal(link.nextElementSibling, null);
   assert.equal(document.querySelector("h3").textContent, "Subscriptions");
   assert.equal(link.closest("h3"), null);
   change({ youtubeWatchLaterShortcutEnabled: false });
   await flush();
   assert.equal(document.querySelector(shortcut), null);
   assert.equal(document.querySelector("h3").textContent, "Subscriptions");
+});
+
+test("expanded subscription heading without a section above falls back to a row before it", async t => {
+  const html = `<ytd-guide-renderer><div id="sections">
+    <ytd-guide-section-renderer id="channels"><h3><ytd-guide-entry-renderer><a href="/feed/subscriptions">Subscriptions</a></ytd-guide-entry-renderer></h3></ytd-guide-section-renderer>
+  </div></ytd-guide-renderer>`;
+  const { document } = await setup(t, html);
+  const link = document.querySelector(shortcut);
+  assert.equal(link.parentElement.id, "sections");
+  assert.equal(link.nextElementSibling.id, "channels");
+});
+
+test("expanded Shorts row without an href is hidden by the mini guide's Shorts label", async t => {
+  const html = `<ytd-mini-guide-renderer><ytd-mini-guide-entry-renderer><a href="/shorts/" title="Kortfilmer">Kortfilmer</a></ytd-mini-guide-entry-renderer></ytd-mini-guide-renderer>
+    <ytd-guide-renderer><ytd-guide-entry-renderer id="script-shorts"><a title="Kortfilmer">Kortfilmer</a></ytd-guide-entry-renderer>
+    <ytd-guide-entry-renderer id="other"><a title="Other">Other</a></ytd-guide-entry-renderer></ytd-guide-renderer>`;
+  const { document, change } = await setup(t, html);
+  assert.equal(document.getElementById("script-shorts").classList.contains(hidden), true);
+  assert.equal(document.getElementById("other").classList.contains(hidden), false);
+  change({ hideShortsEnabled: false });
+  await flush();
+  assert.equal(document.getElementById("script-shorts").classList.contains(hidden), false);
 });

@@ -37,7 +37,7 @@
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("aria-hidden", "true");
     const path = document.createElementNS(svg.namespaceURI, "path");
-    path.setAttribute("d", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-1 2v7h6v-2h-4V6Z");
+    path.setAttribute("d", "M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 2a9 9 0 110 18.001A9 9 0 0112 3Zm0 3a1 1 0 00-1 1v5.565l.485.292 3.33 2a1 1 0 001.03-1.714L13 11.435V7a1 1 0 00-1-1Z");
     svg.appendChild(path);
     const text = document.createElement("span");
     text.textContent = label;
@@ -62,16 +62,21 @@
       // heading is a horizontal row, not a container for navigation shortcuts.
       const subscription = subscriptions.find(link => !link.closest(HEADINGS)) || subscriptions[0];
       const entry = subscription?.closest(ENTRIES);
-      const anchor = subscription?.closest(HEADINGS)
-        ? subscription.closest("ytd-guide-section-renderer") || subscription.closest(HEADINGS)
-        : entry;
+      const section = subscription?.closest(HEADINGS) && subscription.closest("ytd-guide-section-renderer");
+      const anchor = subscription?.closest(HEADINGS) ? section || subscription.closest(HEADINGS) : entry;
+      // Join the section above the Subscriptions heading (after Home and
+      // Shorts) so the row shares its padding and sits above the divider.
+      const previous = section?.previousElementSibling;
+      const host = previous?.matches("ytd-guide-section-renderer") && previous.querySelector("#items");
       let shortcut = root.querySelector(`.${SHORTCUT}`);
       if (!enabled || !moveWatchLater || !anchor?.parentElement) {
         shortcut?.remove();
         continue;
       }
       if (!shortcut) shortcut = createShortcut(root.matches("ytd-mini-guide-renderer"), label);
-      if (anchor.previousElementSibling !== shortcut) anchor.before(shortcut);
+      if (host) {
+        if (host.lastElementChild !== shortcut) host.append(shortcut);
+      } else if (anchor.previousElementSibling !== shortcut) anchor.before(shortcut);
       if (shortcut.title !== label) {
         shortcut.title = label;
         shortcut.setAttribute("aria-label", label);
@@ -83,9 +88,16 @@
       hasShortcut = true;
     }
 
+    // The expanded guide's Shorts row navigates via script and has no href, so
+    // recognise it by the label the mini guide's /shorts/ link uses.
+    const isShortsLink = link => /^\/shorts(?:\/|$)/.test(destination(link)?.pathname || "");
+    const shortsLabels = new Set(["Shorts"]);
+    for (const link of document.querySelectorAll(`:is(${ROOTS}) a[href]`)) {
+      if (isShortsLink(link)) shortsLabels.add(link.getAttribute("title") || link.getAttribute("aria-label"));
+    }
     for (const entry of entries) {
-      const shorts = entry.closest(ROOTS) && [...entry.querySelectorAll("a[href]")].some(link =>
-        /^\/shorts(?:\/|$)/.test(destination(link)?.pathname || ""));
+      const shorts = entry.closest(ROOTS) && [...entry.querySelectorAll("a")].some(link => link.hasAttribute("href")
+        ? isShortsLink(link) : shortsLabels.has(link.getAttribute("title")));
       setHidden(entry, Boolean(enabled && ((hideShorts && shorts) || (hasShortcut && watchLater.includes(entry)))));
     }
   }

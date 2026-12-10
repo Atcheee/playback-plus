@@ -18,7 +18,7 @@ const assert = require("node:assert/strict");
     await page.route("https://www.youtube.com/**", route => route.fulfill({ contentType: "text/html", body: `<!doctype html>
       <style>body{background:#111;color:white;font:14px Arial}ytd-guide-renderer{display:block;width:216px;padding:12px}#sections{width:100%}h3{display:flex;margin:0;font-size:16px}a{color:inherit}ytd-guide-entry-renderer{display:block;padding:10px 0}</style>
       <ytd-guide-renderer><div id="sections">
-        <ytd-guide-section-renderer><ytd-guide-entry-renderer><a href="/">Home</a></ytd-guide-entry-renderer><ytd-guide-entry-renderer id="shorts"><a href="/shorts/">Shorts</a></ytd-guide-entry-renderer></ytd-guide-section-renderer>
+        <ytd-guide-section-renderer><div id="items"><ytd-guide-entry-renderer><a href="/">Home</a></ytd-guide-entry-renderer><ytd-guide-entry-renderer id="shorts"><a href="/shorts/">Shorts</a></ytd-guide-entry-renderer></div></ytd-guide-section-renderer>
         <ytd-guide-section-renderer id="subscriptions"><h3><ytd-guide-entry-renderer><a href="/feed/subscriptions">Subscriptions</a></ytd-guide-entry-renderer></h3><div><ytd-guide-entry-renderer><a href="/@channel">Channel</a></ytd-guide-entry-renderer></div></ytd-guide-section-renderer>
       </div></ytd-guide-renderer>` }));
     await page.goto("https://www.youtube.com/");
@@ -32,8 +32,8 @@ const assert = require("node:assert/strict");
         labelHeight: label.getBoundingClientRect().height, whiteSpace: getComputedStyle(label).whiteSpace,
         headingBelow: heading.top >= row.bottom, headingText: document.querySelector("h3").textContent };
     });
-    assert.equal(layout.parent, "sections");
-    assert.equal(layout.width, 216);
+    assert.equal(layout.parent, "items");
+    assert.equal(layout.width, 204);
     assert.equal(layout.rowHeight, 40);
     assert.ok(layout.labelHeight < 25, "Watch later must fit on one line");
     assert.equal(layout.whiteSpace, "nowrap");
