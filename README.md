@@ -55,7 +55,7 @@ player API and fills in the same badge. Toggle
 key. Cmd+Shift+< cannot be used: on Swedish layouts macOS takes it for "Move focus to
 next window" before the page receives it.
 
-Also automatically clicks the player's visible **Jump ahead** button for successive segments.
+Also automatically clicks the player's visible **Jump ahead** button every time it appears.
 The `ytSpecTouchFeedbackShapeFill` class alone is not enough: the enclosing button
 must say "Jump ahead" and be inside the video player's timely-actions overlay.
 Playback events and a one-second fallback check work without animation frames or tab
@@ -143,9 +143,9 @@ discarded tabs cannot run the content script, and background timers may be delay
 
 - Runs on every `youtube.com` page.
 - Handles YouTube's single-page navigation and dynamically loaded video lists.
-- Auto-clicks **Jump ahead** for later segments in the same video. After an automatic or
-  manual jump, earlier playback remains under your control. This memory follows each
-  video through YouTube navigation and resets when you refresh the tab.
+- Auto-clicks **Jump ahead** every time it appears: later segments in the same video,
+  segments you rewind into, and videos you return to. A prompt still visible right
+  after a jump is not clicked twice.
 - After an automatic skip, a centered **Jumped ahead** notice appears over the video
   for two seconds. It does not block player controls or appear for manual skips.
 - Covers home feeds, search results, channel grids, playlists, and watch-page recommendations.
@@ -183,7 +183,7 @@ discarded tabs cannot run the content script, and background timers may be delay
 - `icons/`: Amber fast-forward icon for the toolbar, extension manager, and popup.
   Run `npm run build:icons` to regenerate PNG sizes from the SVG source.
 - `content.js`: Video-card and Shorts-section detection, SPA navigation handling, and dynamic-content observer.
-- `jump-ahead.js`: Auto-clicking for successive Jump ahead segments with rewind protection.
+- `jump-ahead.js`: Auto-clicking for every Jump ahead prompt, including after rewinds.
 - `youtube-sidebar.js`: Sidebar Shorts filtering and the Watch later shortcut.
 - `styles.css`: Hides matched cards and sections.
 - `crunchyroll-skip-intro.js` / `crunchyroll.css`: Crunchyroll intro skipping and notice.
@@ -204,7 +204,7 @@ a page reload. It uses a local player fixture, not a signed-in Crunchyroll sessi
 `CRUNCHYROLL_TEST_BROWSER` if your browser executable is not found automatically.
 `npm run test:youtube-hover` samples repeated unattended checks frame by frame for title/control
 flicker and channel-watermark movement, and verifies layout-generated events, stale CSS hover, manual previews,
-and one-time auto-skipping in an isolated Brave/Chromium
+and repeated auto-skipping in an isolated Brave/Chromium
 profile with the real extension and a local player fixture. Set `YOUTUBE_TEST_BROWSER`
 if the browser executable is not found automatically.
 `npm run test:popup` verifies the real popup's saved preferences, layout bounds, live

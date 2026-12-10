@@ -233,7 +233,7 @@ async function sampleUnattendedFrames(page, simulateBlur = true) {
     await page.locator(".ytp-progress-bar").hover();
     assert.notEqual(await page.locator(".ytp-tooltip").evaluate((tooltip) => getComputedStyle(tooltip).display), "none");
     // Put the player back inside the first segment and let its native hover
-    // expose the prompt again. It must remain available for a manual click.
+    // expose the prompt again. A rewound segment is skipped again too.
     await page.evaluate(async () => {
       const video = document.querySelector("video");
       video.pause();
@@ -243,16 +243,15 @@ async function sampleUnattendedFrames(page, simulateBlur = true) {
       });
     });
     await page.locator(".ytp-progress-bar").hover({ position: { x: 5, y: 3 } });
-    await page.locator(".ytp-timely-actions-overlay button").waitFor({ state: "attached" });
-    assert.equal(await page.evaluate(() => hoverFixture.jumps), 1);
+    await page.waitForFunction(() => hoverFixture.jumps === 2);
     await page.evaluate(async () => {
-      document.querySelector(".ytp-timely-actions-overlay").remove();
+      document.querySelector(".ytp-timely-actions-overlay")?.remove();
       const video = document.querySelector("video");
       video.currentTime = hoverFixture.segments[1].start;
       await video.play();
       window.dispatchEvent(new Event("blur"));
     });
-    await page.waitForFunction(() => hoverFixture.jumps === 2);
+    await page.waitForFunction(() => hoverFixture.jumps === 3);
 
     // Model YouTube's fullscreen classes and viewport geometry, with simulated
     // application blur but a visible tab. This avoids native fullscreen/focus
@@ -303,7 +302,7 @@ async function sampleUnattendedFrames(page, simulateBlur = true) {
     assert.equal(await page.locator('.ytp-fullscreen-metadata').evaluate(element => getComputedStyle(element).opacity), '1');
     assert.equal(await page.locator('.ytp-chrome-bottom').evaluate(element => getComputedStyle(element).opacity), '1');
     console.log(JSON.stringify({ fullscreen, fullscreenLayoutSimulated: true, applicationFocusSimulated: true }));
-    console.log("Passed: stationary captions, cursor and watermark across automatic checks, custom caption positions/cue updates, manual UI, successive automatic jumps, rewind protection.");
+    console.log("Passed: stationary captions, cursor and watermark across automatic checks, custom caption positions/cue updates, manual UI, successive automatic jumps, repeated jumps after rewinding.");
   } finally {
     await context.close();
   }

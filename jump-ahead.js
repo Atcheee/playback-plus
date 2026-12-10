@@ -17,8 +17,8 @@
   const LEGACY_QUIET_CLASS = "youtube-hide-auto-activity";
   const SEEK_CONFIRM_MS = 1500;
   const JUMP_MARGIN_SECONDS = 0.25;
-  const protectedThrough = new Map();
   let pendingJump = null;
+  let lastJump = null;
   let lastPrompt = null;
   let clickingPrompt = null;
   let scanQueued = false;
@@ -283,18 +283,29 @@
   function recordJump(videoId, player, button) {
     const video = player.querySelector("video");
     const from = video?.currentTime ?? 0;
-    protectedThrough.set(videoId, Math.max(protectedThrough.get(videoId) ?? -Infinity, from));
     lastPrompt = button;
+    lastJump = null;
     pendingJump = { videoId, video, from, until: Date.now() + SEEK_CONFIRM_MS };
   }
 
   function confirmJump(video) {
     const jump = pendingJump;
-    if (!jump || jump.video !== video || !video ||
+    if (!jump || jump.confirmed || jump.video !== video || !video ||
         jump.videoId !== currentVideoId() || Date.now() > jump.until) return;
     if (video.currentTime <= jump.from + JUMP_MARGIN_SECONDS) return;
-    protectedThrough.set(jump.videoId, Math.max(protectedThrough.get(jump.videoId), video.currentTime));
-    pendingJump = null;
+    // Keep the pending window after landing: a prompt re-rendered during the
+    // seek still belongs to the segment that was just skipped.
+    jump.confirmed = true;
+    lastJump = { videoId: jump.videoId, video, landing: video.currentTime };
+  }
+
+  // YouTube can reuse one button element for every prompt and leave it visible
+  // after a skip. Allow it again once the playhead returns before that landing.
+  function releaseRewoundPrompt(videoId, video) {
+    if (!lastJump || lastJump.videoId !== videoId || lastJump.video !== video) return;
+    if ((video?.currentTime ?? Infinity) >= lastJump.landing - JUMP_MARGIN_SECONDS) return;
+    lastPrompt = null;
+    lastJump = null;
   }
 
   function tryJumpAhead(allowHover = true) {
@@ -315,11 +326,10 @@
       return;
     }
     const video = player.querySelector("video");
-    const position = video?.currentTime ?? 0;
-    // A prompt does not expose its start time. Protect everything up to the
-    // last landing so rewinding to before the original click stays manual.
-    if (video?.seeking || position <= (protectedThrough.get(videoId) ?? -Infinity) + JUMP_MARGIN_SECONDS ||
+    // Every appearance is skipped, including segments reached again by rewinding.
+    if (video?.seeking ||
         (pendingJump?.videoId === videoId && pendingJump.video === video && Date.now() <= pendingJump.until)) return;
+    releaseRewoundPrompt(videoId, video);
 
     let button = availableJumpButton(player);
     if (!button && allowHover) {
@@ -374,6 +384,7 @@
     document.addEventListener("yt-navigate-start", () => {
       navigating = true;
       pendingJump = null;
+      lastJump = null;
       lastPrompt = null;
       nextReveal = "timeline";
       pointerPlayer = null;
@@ -466,7 +477,7 @@
         scheduleScan();
       }, true);
     }
-    // A manual skip also means a later rewind should be left alone.
+    // Remember a manual skip so its still-visible button is not clicked twice.
     document.addEventListener("click", (event) => {
       const button = event.target instanceof Element ? event.target.closest(BUTTON_SELECTOR) : null;
       const videoId = currentVideoId();
