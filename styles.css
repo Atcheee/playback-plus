@@ -89,6 +89,12 @@ ytd-mini-guide-renderer.playback-plus-large-icons .playback-plus-watch-later-com
   height: 28px !important;
 }
 
+/* Native rail rows sit 2px apart; give them room to breathe. */
+ytd-mini-guide-renderer.playback-plus-large-icons ytd-mini-guide-entry-renderer,
+ytd-mini-guide-renderer.playback-plus-large-icons .playback-plus-watch-later-compact {
+  margin-bottom: 10px !important;
+}
+
 #movie_player .playback-plus-jump-notice {
   position: absolute;
   top: 50%;
