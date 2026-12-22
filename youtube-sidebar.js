@@ -6,6 +6,7 @@
 
   const ROOTS = "ytd-mini-guide-renderer, ytd-guide-renderer";
   const ENTRIES = "ytd-mini-guide-entry-renderer, ytd-guide-entry-renderer, yt-guide-entry-view-model";
+  const COLLAPSIBLE = "ytd-guide-collapsible-section-entry-renderer";
   const HIDDEN = "playback-plus-sidebar-hidden";
   const SHORTCUT = "playback-plus-watch-later";
   const HEADINGS = 'h2, h3, [role="heading"], #header, #guide-section-title';
@@ -62,10 +63,15 @@
       // heading is a horizontal row, not a container for navigation shortcuts.
       const subscription = subscriptions.find(link => !link.closest(HEADINGS)) || subscriptions[0];
       const entry = subscription?.closest(ENTRIES);
-      const section = subscription?.closest(HEADINGS) && subscription.closest("ytd-guide-section-renderer");
-      const anchor = subscription?.closest(HEADINGS) ? section || subscription.closest(HEADINGS) : entry;
-      // Join the section above the Subscriptions heading (after Home and
-      // Shorts) so the row shares its padding and sits above the divider.
+      // Current guides keep every row in one #items list and wrap
+      // Subscriptions in a collapsible block whose header is that row.
+      const collapsible = subscription?.closest(COLLAPSIBLE);
+      const isCollapsibleHeader = collapsible && subscription.closest("#header")?.parentElement === collapsible;
+      const heading = !isCollapsibleHeader && subscription?.closest(HEADINGS);
+      const section = heading && subscription.closest("ytd-guide-section-renderer");
+      const anchor = isCollapsibleHeader ? collapsible : heading ? section || heading : entry;
+      // Older guides: join the section above the Subscriptions heading (after
+      // Home and Shorts) so the row shares its padding and sits above the divider.
       const previous = section?.previousElementSibling;
       const host = previous?.matches("ytd-guide-section-renderer") && previous.querySelector("#items");
       let shortcut = root.querySelector(`.${SHORTCUT}`);

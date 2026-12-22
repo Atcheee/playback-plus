@@ -166,3 +166,21 @@ test("expanded Shorts row without an href is hidden by the mini guide's Shorts l
   await flush();
   assert.equal(document.getElementById("script-shorts").classList.contains(hidden), false);
 });
+
+test("single-list expanded guide puts Watch later between the You and Subscriptions blocks", async t => {
+  const block = (label, href, rows) => `<ytd-guide-collapsible-section-entry-renderer data-block="${label}">
+    <div id="header"><ytd-guide-entry-renderer id="header-entry"><a id="endpoint" href="${href}" title="${label}">${label}</a></ytd-guide-entry-renderer></div>
+    <div id="section-items-wrapper"><div id="section-items">${rows}</div></div>
+  </ytd-guide-collapsible-section-entry-renderer>`;
+  const html = `<ytd-guide-renderer><div id="sections"><ytd-guide-section-renderer><div id="items">
+    <ytd-guide-entry-renderer data-home><a id="endpoint" href="/" title="Home">Home</a></ytd-guide-entry-renderer>
+    ${block("You", "/feed/you", '<ytd-guide-entry-renderer data-native-wl><a id="endpoint" href="/playlist?list=WL" title="Watch later">Watch later</a></ytd-guide-entry-renderer>')}
+    ${block("Subscriptions", "/feed/subscriptions", '<ytd-guide-entry-renderer><a id="endpoint" href="/@channel" title="Channel">Channel</a></ytd-guide-entry-renderer>')}
+  </div></ytd-guide-section-renderer></div></ytd-guide-renderer>`;
+  const { document } = await setup(t, html);
+  const link = document.querySelector(shortcut);
+  assert.equal(link.parentElement.id, "items");
+  assert.equal(link.previousElementSibling.dataset.block, "You");
+  assert.equal(link.nextElementSibling.dataset.block, "Subscriptions");
+  assert.equal(document.querySelector("[data-native-wl]").classList.contains(hidden), true);
+});

@@ -18,9 +18,10 @@ ytd-grid-video-renderer.hide-streamed-days-video {
   width: calc(100% - 12px);
   min-width: 0;
   flex-shrink: 0;
+  margin: 0 0 2px;
   padding: 0 12px;
   gap: 24px;
-  border-radius: 10px;
+  border-radius: 9999px;
   color: var(--yt-spec-text-primary, #f1f1f1);
   font: 400 14px/20px Roboto, Arial, sans-serif;
   text-decoration: none;
@@ -35,7 +36,11 @@ ytd-grid-video-renderer.hide-streamed-days-video {
 
 .playback-plus-watch-later:hover,
 .playback-plus-watch-later[aria-current="page"] {
-  background: var(--yt-spec-badge-chip-background, rgba(128, 128, 128, .2));
+  background: var(--yt-spec-10-percent-layer, rgba(255, 255, 255, .1));
+}
+
+.playback-plus-watch-later[aria-current="page"] > span {
+  font-weight: 500;
 }
 
 .playback-plus-watch-later:focus-visible {
