@@ -8,6 +8,7 @@
   const ENTRIES = "ytd-mini-guide-entry-renderer, ytd-guide-entry-renderer, yt-guide-entry-view-model";
   const COLLAPSIBLE = "ytd-guide-collapsible-section-entry-renderer";
   const HIDDEN = "playback-plus-sidebar-hidden";
+  const LARGE_ICONS = "playback-plus-large-icons";
   const SHORTCUT = "playback-plus-watch-later";
   const HEADINGS = 'h2, h3, [role="heading"], #header, #guide-section-title';
   let enabled = false;
@@ -58,6 +59,9 @@
     let hasShortcut = false;
 
     for (const root of document.querySelectorAll(ROOTS)) {
+      if (root.matches("ytd-mini-guide-renderer") && root.classList.contains(LARGE_ICONS) !== enabled) {
+        root.classList.toggle(LARGE_ICONS, enabled);
+      }
       const subscriptions = [...root.querySelectorAll("a[href]")].filter(link => destination(link)?.pathname === "/feed/subscriptions");
       // Expanded guides can link to Subscriptions from a section heading. That
       // heading is a horizontal row, not a container for navigation shortcuts.

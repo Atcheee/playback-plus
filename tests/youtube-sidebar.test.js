@@ -184,3 +184,13 @@ test("single-list expanded guide puts Watch later between the You and Subscripti
   assert.equal(link.nextElementSibling.dataset.block, "Subscriptions");
   assert.equal(document.querySelector("[data-native-wl]").classList.contains(hidden), true);
 });
+
+test("collapsed rail gets larger icons only while YouTube features are on", async t => {
+  const { document, change } = await setup(t);
+  const mini = document.querySelector("ytd-mini-guide-renderer");
+  assert.equal(mini.classList.contains("playback-plus-large-icons"), true);
+  assert.equal(document.querySelector("ytd-guide-renderer").classList.contains("playback-plus-large-icons"), false);
+  change({ youtubeEnabled: false });
+  await flush();
+  assert.equal(mini.classList.contains("playback-plus-large-icons"), false);
+});

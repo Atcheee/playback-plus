@@ -82,6 +82,13 @@ ytd-mini-guide-renderer[no-labels] .playback-plus-watch-later-compact > span {
   display: none;
 }
 
+/* YouTube's rail icons are 24px; enlarge them while the extension is on. */
+ytd-mini-guide-renderer.playback-plus-large-icons ytd-mini-guide-entry-renderer yt-icon#icon,
+ytd-mini-guide-renderer.playback-plus-large-icons .playback-plus-watch-later-compact svg {
+  width: 28px !important;
+  height: 28px !important;
+}
+
 #movie_player .playback-plus-jump-notice {
   position: absolute;
   top: 50%;
