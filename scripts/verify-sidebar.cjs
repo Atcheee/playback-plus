@@ -20,9 +20,13 @@ const assert = require("node:assert/strict");
       <ytd-guide-renderer><div id="sections">
         <ytd-guide-section-renderer><div id="items"><ytd-guide-entry-renderer><a href="/">Home</a></ytd-guide-entry-renderer><ytd-guide-entry-renderer id="shorts"><a href="/shorts/">Shorts</a></ytd-guide-entry-renderer></div></ytd-guide-section-renderer>
         <ytd-guide-section-renderer id="subscriptions"><h3><ytd-guide-entry-renderer><a href="/feed/subscriptions">Subscriptions</a></ytd-guide-entry-renderer></h3><div><ytd-guide-entry-renderer><a href="/@channel">Channel</a></ytd-guide-entry-renderer></div></ytd-guide-section-renderer>
-      </div></ytd-guide-renderer>` }));
+      </div></ytd-guide-renderer>
+      <ytd-mini-guide-renderer no-labels rail><div id="items" style="display:flex;flex-direction:column">
+        <ytd-mini-guide-entry-renderer style="display:block;width:48px;height:40px;margin-bottom:2px"><a href="/">Home</a></ytd-mini-guide-entry-renderer>
+        <ytd-mini-guide-entry-renderer id="mini-subscriptions" style="display:block;width:48px;height:40px;margin-bottom:2px"><a href="/feed/subscriptions">Subscriptions</a></ytd-mini-guide-entry-renderer>
+      </div></ytd-mini-guide-renderer>` }));
     await page.goto("https://www.youtube.com/");
-    const shortcut = page.locator(".playback-plus-watch-later");
+    const shortcut = page.locator("ytd-guide-renderer .playback-plus-watch-later");
     await shortcut.waitFor();
     const layout = await shortcut.evaluate(link => {
       const row = link.getBoundingClientRect();
@@ -40,6 +44,13 @@ const assert = require("node:assert/strict");
     assert.equal(layout.headingBelow, true);
     assert.equal(layout.headingText, "Subscriptions");
     assert.equal(await page.locator("#shorts").isVisible(), false);
-    console.log(JSON.stringify({ expandedGuide: layout, shortsHidden: true }));
+    const rail = await page.locator("ytd-mini-guide-renderer .playback-plus-watch-later").evaluate(link => {
+      const row = link.getBoundingClientRect();
+      const next = document.querySelector("#mini-subscriptions").getBoundingClientRect();
+      return { width: row.width, height: row.height, pitch: next.top - row.top,
+        labelDisplay: getComputedStyle(link.querySelector("span")).display };
+    });
+    assert.deepEqual(rail, { width: 48, height: 40, pitch: 42, labelDisplay: "none" });
+    console.log(JSON.stringify({ expandedGuide: layout, railGuide: rail, shortsHidden: true }));
   } finally { await context.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
